@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<div class="narrow">
+<h1>Report #<%= r.number %> sent</h1>
+<p><b><%= r.title %></b>, <%= r.place %>. Thank you.</p>
+<p>Next time you sign in, <b>Updates</b> will tell you what has happened. You can also look for #<%= r.number %> on the noticeboard.</p>
+<div class="row">
+  <% if (!user.own_device) { %><form method="post" action="/sign-out"><button class="main">Finish and sign out</button></form><% } %>
+  <a class="button" href="/reports/new">Report another</a>
+  <a class="button" href="/reports/<%= r.number %>">See this report</a>
+</div>
+</div>
+<%- include('partials/foot') %>

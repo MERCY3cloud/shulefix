@@ -1,0 +1,8 @@
+<%- include('partials/head') %>
+<div class="head noprint"><a href="/admin/print">Back</a><button class="main" type="button" data-print>Print</button></div>
+<div class="cards"><% for (let i = 0; i < 4; i++) { %><div class="cut slip"><b>Something broken?</b>
+<p class="line">Place code (on the door):</p><p class="line">What is wrong?</p><p class="line"></p>
+<p class="ticks"><% for (const c of categories) { %><span>&#9744; <%= c.name %></span> <% } %></p>
+<p class="line">Name or class (optional):</p><p class="line">Date:</p>
+<p><b>Danger? Tell a teacher now.</b> Don’t use the box.</p><p class="hint">Office use. Report no: ________</p></div><% } %></div>
+<%- include('partials/foot') %>

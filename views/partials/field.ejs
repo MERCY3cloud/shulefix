@@ -1,0 +1,16 @@
+<% const v = locals.value ?? '', bad = locals.error; %>
+<div class="field<%= bad ? ' bad' : '' %>">
+  <label for="<%= name %>"><%= label %></label>
+  <% if (locals.hint) { %><p class="hint" id="<%= name %>-hint"><%= hint %></p><% } %>
+  <% if (locals.options) { %>
+  <select id="<%= name %>" name="<%= name %>"<% if (locals.required) { %> required<% } %>>
+    <% if (locals.blank !== undefined) { %><option value=""><%= blank %></option><% } %>
+    <% for (const [k, text] of options) { %><option value="<%= k %>"<% if (String(k) === String(v)) { %> selected<% } %>><%= text %></option><% } %>
+  </select>
+  <% } else if (locals.rows) { %>
+  <textarea id="<%= name %>" name="<%= name %>" rows="<%= rows %>"<% if (locals.max) { %> maxlength="<%= max %>"<% } %><% if (locals.required) { %> required<% } %>><%= v %></textarea>
+  <% } else { %>
+  <input id="<%= name %>" name="<%= name %>" type="<%= locals.type || 'text' %>" value="<%= locals.type === 'password' ? '' : v %>" autocomplete="<%= locals.complete || 'off' %>"<% if (locals.max) { %> maxlength="<%= max %>"<% } %><% if (locals.list) { %> list="<%= list %>"<% } %><% if (locals.focus) { %> autofocus<% } %><% if (locals.required) { %> required<% } %><% if (locals.hint) { %> aria-describedby="<%= name %>-hint"<% } %>>
+  <% } %>
+  <% if (bad) { %><p class="error" role="alert"><%= bad %></p><% } %>
+</div>

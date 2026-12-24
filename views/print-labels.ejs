@@ -1,0 +1,5 @@
+<%- include('partials/head') %>
+<div class="head noprint"><a href="/admin/print">Back</a><button class="main" type="button" data-print>Print</button></div>
+<% if (!places.length) { %><p class="empty">No places yet. <a href="/admin/places">Add places</a></p><% } %>
+<div class="cards"><% for (const p of places) { %><div class="cut label"><span><%= p.name %></span><b><%= p.code %></b><span>Something broken here? Report it with this code.</span></div><% } %></div>
+<%- include('partials/foot') %>

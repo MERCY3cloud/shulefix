@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %> - ShuleFix</title>
+<link rel="icon" href="/public/icon.svg">
+<link rel="stylesheet" href="/public/styles.css">
+<script src="/public/app.js" defer></script>
+</head>
+<body<% if (user && !user.own_device) { %> data-idle="<%= user.role === 'student' ? 180 : 900 %>"<% } %>>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/">ShuleFix</a>
+    <% if (user && !user.must_change_password) { const link = (href, text, on) => { %><a href="<%= href %>"<% if (on ?? path === href) { %> aria-current="page"<% } %>><%= text %></a><% }; %>
+    <nav aria-label="Main">
+      <% if (user.role === 'admin') { link('/admin', 'Dashboard'); link('/admin/analytics', 'Analytics'); link('/admin/people', 'People'); link('/admin/places', 'Places'); link('/admin/print', 'Print'); } %>
+      <% if (user.role === 'maintenance') { link('/tasks', 'My tasks'); } %>
+      <% if (user.role !== 'admin') { link('/reports', 'Reports'); } %>
+      <% link('/reports/new', 'Report a problem'); %>
+      <% if (['admin', 'teacher'].includes(user.role) || user.can_enter_slips) link('/reports/slips', 'Enter slips'); %>
+      <% link('/notifications', user.unread ? `Updates (${user.unread})` : 'Updates'); %>
+    </nav>
+    <% } %>
+    <% if (user) { %>
+    <div class="who"><a href="/account"><%= user.full_name %></a>
+      <form method="post" action="/sign-out"><button class="light">Sign out</button></form></div>
+    <% } %>
+  </div>
+</header>
+<% if (user && user.is_demo) { %><p class="demo">Demo school. Every name and report here is invented.</p><% } %>
+<main id="main" class="wrap">
+<% if (locals.flash) { %><p class="flash" role="status"><%= flash %></p><% } %>

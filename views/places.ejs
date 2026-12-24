@@ -1,0 +1,22 @@
+<%- include('partials/head') %>
+<h1>Places</h1>
+<div class="split">
+<div>
+  <% if (!places.length) { %><p class="empty">No places yet. Add the first ones here so people can report problems.</p><% } else { %>
+  <table class="plain"><thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Reports</th><th></th></tr></thead><tbody>
+  <% for (const p of places) { %><tr class="<%= p.active ? '' : 'off' %>"><td><%= p.code %></td><td><%= p.name %></td><td><%= labels.PLACES[p.type] %></td><td><%= p.reports %></td><td><form method="post" action="/admin/places/<%= p.id %>/toggle"><button class="small"><%= p.active ? 'Hide' : 'Show' %><span class="unseen"> <%= p.name %></span></button></form></td></tr><% } %>
+  </tbody></table><% } %>
+</div>
+<aside>
+  <h2>Add places</h2>
+  <form method="post" action="/admin/places" class="stack">
+    <%- include('partials/field', { name: 'lines', label: 'One place per line', hint: 'Code, name, type. For example: LAB-1, Chemistry lab, laboratory', value: values.lines, error: errors.lines, rows: 6, required: true }) %>
+    <p class="hint">Types: <%= Object.values(labels.PLACES).join(', ').toLowerCase() %>.</p>
+    <button class="main">Add places</button>
+  </form>
+  <h2>Types of problem</h2>
+  <ul class="simple"><% for (const c of categories) { %><li class="<%= c.active ? '' : 'off' %>"><%= c.name %><form method="post" action="/admin/categories/<%= c.id %>/toggle"><button class="small"><%= c.active ? 'Hide' : 'Show' %><span class="unseen"> <%= c.name %></span></button></form></li><% } %></ul>
+  <form method="post" action="/admin/categories" class="stack"><%- include('partials/field', { name: 'name', label: 'Add a type', value: values.name, error: errors.name, required: true, max: 40 }) %><button>Add type</button></form>
+</aside>
+</div>
+<%- include('partials/foot') %>

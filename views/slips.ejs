@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<div class="narrow">
+<h1>Enter slips</h1>
+<p>Type in one paper slip at a time.</p>
+<form method="post" action="/reports/slips" class="stack">
+  <%- include('partials/field', { name: 'location_code', label: 'Place code', hint: 'From the slip, such as LAB-2.', value: values.location_code, error: errors.location_code, list: 'codes', focus: true, required: true, max: 20 }) %>
+  <datalist id="codes"><% for (const p of places) { %><option value="<%= p.code %>"><%= p.name %></option><% } %></datalist>
+  <%- include('partials/field', { name: 'category_id', label: 'Type of problem', options: categories.map(c => [c.id, c.name]), blank: 'Choose a type', value: values.category_id, error: errors.category_id, required: true }) %>
+  <%- include('partials/field', { name: 'title', label: 'What is wrong?', value: values.title, error: errors.title, max: 120, required: true }) %>
+  <%- include('partials/field', { name: 'description', label: 'More details (optional)', value: values.description, error: errors.description, rows: 2, max: 2000 }) %>
+  <%- include('partials/field', { name: 'reported_for', label: 'Name or class on the slip (optional)', value: values.reported_for, error: errors.reported_for, max: 100 }) %>
+  <button class="main">Save and enter next</button>
+</form>
+</div>
+<%- include('partials/foot') %>

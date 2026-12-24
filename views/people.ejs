@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+<h1>People</h1>
+<div class="split">
+<div>
+  <form class="filters" method="get" data-auto>
+    <%- include('partials/field', { name: 'q', label: 'Search', type: 'search', value: query.q }) %>
+    <div class="field"><label for="show">Role</label><select id="show" name="role"><option value="">Everyone</option><% for (const [k, v] of Object.entries(labels.ROLES)) { %><option value="<%= k %>"<% if (query.role === k) { %> selected<% } %>><%= v %></option><% } %></select></div>
+    <button>Show</button>
+  </form>
+  <% if (!found.rows.length) { %><p class="empty">No one matches.</p><% } else { %>
+  <table class="plain"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Class</th></tr></thead><tbody>
+  <% for (const p of found.rows) { %><tr class="<%= p.active ? '' : 'off' %>"><td><a href="/admin/people/<%= p.id %>"><%= p.full_name %></a><%= p.active ? '' : ' (switched off)' %></td><td><%= p.username %></td><td><%= labels.ROLES[p.role] %><%= p.can_enter_slips ? ', enters slips' : '' %></td><td><%= p.class_name %></td></tr><% } %>
+  </tbody></table>
+  <% if (found.pages > 1) { const at = n => '?' + new URLSearchParams({ q: query.q || '', role: query.role || '', page: n }); %><nav class="pages" aria-label="Pages"><% if (found.page > 1) { %><a href="<%= at(found.page - 1) %>">Back</a><% } %> <span>Page <%= found.page %> of <%= found.pages %></span> <% if (found.page < found.pages) { %><a href="<%= at(found.page + 1) %>">Next</a><% } %></nav><% } } %>
+</div>
+<aside>
+  <h2>Add one person</h2>
+  <form method="post" action="/admin/people" class="stack">
+    <%- include('partials/field', { name: 'full_name', label: 'Full name', value: values.full_name, error: errors.full_name, required: true, max: 100 }) %>
+    <%- include('partials/field', { name: 'role', label: 'Role', options: Object.entries(labels.ROLES), value: values.role, error: errors.role }) %>
+    <%- include('partials/field', { name: 'class_name', label: 'Class (optional)', hint: 'Such as Grade 10 West or Form 4 East.', value: values.class_name, error: errors.class_name, max: 40 }) %>
+    <%- include('partials/field', { name: 'username', label: 'Username (optional)', hint: 'Leave empty and we’ll make one.', value: values.username, error: errors.username, max: 40 }) %>
+    <button class="main">Add person</button>
+  </form>
+  <h2>Add many from a file</h2>
+  <form method="post" action="/admin/people/import" enctype="multipart/form-data" class="stack">
+    <p class="hint">A CSV file saved from Excel or Sheets. Columns: Name, Class, Role. Rows without a role become students.</p>
+    <div class="field<%= errors.file ? ' bad' : '' %>"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,text/csv" required><% if (errors.file) { %><p class="error" role="alert"><%= errors.file %></p><% } %></div>
+    <button>Import</button>
+  </form>
+</aside>
+</div>
+<%- include('partials/foot') %>

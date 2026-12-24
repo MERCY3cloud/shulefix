@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<div class="narrow">
+<h1><%= user.must_change_password ? 'Choose your own password' : 'Your account' %></h1>
+<p><%= user.full_name %>, <%= labels.ROLES[user.role] %>, <%= user.school_name %>. Username: <b><%= user.username %></b></p>
+<% if (user.must_change_password) { %><p>The password you were given was temporary. Choose one only you know.</p><% } else { %><h2>Change password</h2><% } %>
+<% if (errors.form) { %><p class="alert" role="alert"><%= errors.form %></p><% } %>
+<form method="post" action="/account" class="stack">
+  <%- include('partials/field', { name: 'current', label: user.must_change_password ? 'Temporary password' : 'Current password', type: 'password', error: errors.current, required: true }) %>
+  <%- include('partials/field', { name: 'password', label: 'New password', hint: 'At least 8 characters.', type: 'password', error: errors.password, complete: 'new-password', required: true }) %>
+  <%- include('partials/field', { name: 'again', label: 'New password again', type: 'password', error: errors.again, complete: 'new-password', required: true }) %>
+  <button class="main">Save password</button>
+</form>
+</div>
+<%- include('partials/foot') %>

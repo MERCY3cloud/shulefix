@@ -1,0 +1,5 @@
+<%- include('partials/head') %>
+<div class="head"><h1>Updates</h1><% if (items.some(i => !i.read_at)) { %><form method="post" action="/notifications/read"><button>Mark all as read</button></form><% } %></div>
+<% if (!items.length) { %><p class="empty">No updates yet.</p><% } %>
+<ul class="updates"><% for (const n of items) { %><li class="<%= n.read_at ? '' : 'new' %>"><a href="/reports/<%= n.number %>"><%= n.message %></a> <span class="hint"><%= n.read_at ? '' : 'New. ' %><%= format.time(n.created_at) %></span></li><% } %></ul>
+<%- include('partials/foot') %>

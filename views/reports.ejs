@@ -1,0 +1,5 @@
+<%- include('partials/head') %>
+<div class="head"><h1><%= view === 'open' ? 'Open reports in the school' : 'Your reports' %></h1><a class="button main" href="/reports/new">Report a problem</a></div>
+<% if (user.role === 'teacher') { %><p class="tabs"><a href="/reports"<% if (view === 'own') { %> aria-current="page"<% } %>>Yours</a> <a href="/reports?view=school"<% if (view === 'open') { %> aria-current="page"<% } %>>Whole school</a></p><% } %>
+<%- include('partials/list', { found, query, empty: view === 'open' ? 'No open reports.' : 'You haven’t reported anything yet.' }) %>
+<%- include('partials/foot') %>

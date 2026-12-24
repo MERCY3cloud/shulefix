@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<h1>Dashboard</h1>
+<% if (!now.total && !places.length) { %><p class="empty">Start by <a href="/admin/places">adding the school’s places</a>, then <a href="/admin/people">add people</a>. Reports will appear here.</p><% } %>
+<ul class="tiles">
+  <li><a href="/admin?status=pending"><b><%= now.pending %></b> Pending</a></li>
+  <li><a href="/admin?status=in_progress"><b><%= now.in_progress %></b> In progress</a></li>
+  <li><a href="/admin?status=resolved"><b><%= now.resolved %></b> Resolved</a></li>
+  <li class="<%= now.unassigned ? 'warn' : '' %>"><a href="/admin?worker=none"><b><%= now.unassigned %></b> Not assigned</a></li>
+  <li class="<%= now.overdue ? 'warn' : '' %>"><a href="/admin?late=1"><b><%= now.overdue %></b> Overdue</a></li>
+</ul>
+<% if (now.slip_days !== null && now.slip_days >= 3) { %><p class="alert">No paper slips have been entered for <%= Math.floor(now.slip_days) %> days. Has anyone emptied the box?</p><% } %>
+<form class="filters" method="get" action="/admin" data-auto>
+  <% if (query.late) { %><input type="hidden" name="late" value="1"><% } %>
+  <%- include('partials/field', { name: 'q', label: 'Search', type: 'search', value: query.q }) %>
+  <%- include('partials/field', { name: 'status', label: 'Status', options: [['open', 'All open'], ...Object.entries(labels.STATUSES), ['', 'Everything']], value: query.status }) %>
+  <%- include('partials/field', { name: 'priority', label: 'Priority', options: Object.entries(labels.PRIORITIES), blank: 'Any', value: query.priority }) %>
+  <%- include('partials/field', { name: 'category', label: 'Type', options: categories.map(c => [c.id, c.name]), blank: 'Any', value: query.category }) %>
+  <%- include('partials/field', { name: 'place', label: 'Place', options: places.map(p => [p.id, p.name]), blank: 'Any', value: query.place }) %>
+  <%- include('partials/field', { name: 'worker', label: 'Assigned to', options: [['none', 'Nobody yet'], ...workers.map(w => [w.id, w.full_name])], blank: 'Anyone', value: query.worker }) %>
+  <button>Show</button> <a href="/admin">Clear</a>
+</form>
+<h2><%= query.late ? 'Overdue: ' : '' %><%= format.plural(found.total, 'report') %></h2>
+<%- include('partials/list', { found, query, full: true, empty: now.total ? 'No reports match.' : 'No reports yet.' }) %>
+<%- include('partials/foot') %>

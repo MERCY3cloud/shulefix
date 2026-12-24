@@ -1,0 +1,48 @@
+<%- include('partials/head') %>
+<div class="head"><h1>Analytics</h1><a class="button" href="/admin/reports.csv">Download all reports (CSV)</a></div>
+<form class="filters" method="get" data-auto><%- include('partials/field', { name: 'range', label: 'Reports sent in', options: ['30', '90', '365', 'all'].map(k => [k, ranges[k]]), value: range }) %><noscript><button>Show</button></noscript></form>
+<% if (!summary.total) { %><p class="empty">No reports in this period.</p><% } else { const share = Math.round(summary.resolved / summary.total * 100); %>
+<ul class="tiles">
+  <li><div><b><%= summary.total %></b> Reported</div></li>
+  <li><div><b><%= summary.resolved %></b> Resolved (<%= share %>%)</div></li>
+  <li><div><b><%= summary.pending + summary.in_progress %></b> Outstanding</div></li>
+  <li><div><b><%= summary.overdue %></b> Overdue</div></li>
+  <li><div><b><%= format.hours(summary.assign_hours) %></b> Typical time to assign</div></li>
+  <li><div><b><%= format.hours(summary.fix_hours) %></b> Typical time to fix</div></li>
+</ul>
+<p class="hint">Typical means the middle value: half took less, half took more. Of the resolved reports, <%= summary.fixed %> were repaired and <%= summary.resolved - summary.fixed %> were closed as already reported or not an issue.</p>
+
+<h2>Reported and resolved each <%= time.unit %></h2>
+<p class="legend"><span class="key new"></span> Reported <span class="key done"></span> Resolved</p>
+<% { const n = time.rows.length, most = Math.max(1, ...time.rows.flatMap(r => [r.reported, r.resolved])), step = 100 / n, H = 170, y = v => 20 + (H - 20) * (1 - v / most), every = Math.ceil(n / 7);
+const name = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', time.unit === 'week' ? { day: 'numeric', month: 'short', timeZone: 'UTC' } : { month: 'short', year: '2-digit', timeZone: 'UTC' }); %>
+<svg class="time" width="100%" height="200" role="img" aria-label="Reported and resolved each <%= time.unit %>. The same numbers are in the table below.">
+  <line x1="0" x2="100%" y1="<%= H %>" y2="<%= H %>"/>
+  <% time.rows.forEach((r, i) => { const w = Math.min(step * .34, 6), mid = step * (i + .5); %>
+  <g><title><%= time.unit === 'week' ? 'Week of ' : '' %><%= name(r.step) %>: <%= r.reported %> reported, <%= r.resolved %> resolved</title>
+    <rect class="hit" x="<%= step * i %>%" y="0" width="<%= step %>%" height="<%= H %>"/>
+    <% if (r.reported) { %><rect class="new" x="<%= mid - w - .15 %>%" width="<%= w %>%" y="<%= y(r.reported) %>" height="<%= H - y(r.reported) %>" rx="3"/><% } %>
+    <% if (r.resolved) { %><rect class="done" x="<%= mid + .15 %>%" width="<%= w %>%" y="<%= y(r.resolved) %>" height="<%= H - y(r.resolved) %>" rx="3"/><% } %>
+    <% if (r.reported === most || r.resolved === most) { %><text x="<%= mid %>%" y="14"><%= most %></text><% } %>
+    <% if (i % every === 0) { %><text x="<%= mid %>%" y="190"><%= name(r.step) %></text><% } %></g>
+  <% }); %>
+</svg>
+<details><summary>Show as a table</summary><table class="plain"><thead><tr><th><%= time.unit === 'week' ? 'Week of' : 'Month' %></th><th>Reported</th><th>Resolved</th></tr></thead><tbody><% for (const r of time.rows) { %><tr><td><%= name(r.step) %></td><td><%= r.reported %></td><td><%= r.resolved %></td></tr><% } %></tbody></table></details>
+<% } %>
+<div class="two">
+  <section><h2>By type of problem</h2><%- include('partials/bars', { rows: byCategory, what: 'Type' }) %></section>
+  <section><h2>By place<%= byPlace.length === 10 ? ' (top 10)' : '' %></h2><%- include('partials/bars', { rows: byPlace, what: 'Place' }) %></section>
+</div>
+<% } %>
+<h2>Problems that keep coming back</h2>
+<p class="hint">The same type of problem in the same place, two or more times in the last <%= recurringDays %> days. Look for the cause.</p>
+<% if (!recurring.length) { %><p class="empty">None.</p><% } else { %>
+<table class="plain"><thead><tr><th>Place</th><th>Type</th><th>Times</th><th>Latest</th></tr></thead><tbody>
+<% for (const r of recurring) { %><tr><td><a href="/admin?status=&amp;place=<%= r.place_id %>&amp;category=<%= r.category_id %>"><%= r.place %></a></td><td><%= r.category %></td><td><%= r.times %></td><td><%= format.day(r.latest) %></td></tr><% } %>
+</tbody></table><% } %>
+<h2>Maintenance team</h2>
+<% if (!team.length) { %><p class="empty">Nobody has the maintenance role yet. <a href="/admin/people">Add people</a></p><% } else { %>
+<table class="plain"><thead><tr><th>Name</th><th>Fixed</th><th>Open</th><th>Typical time to fix</th><th>Reopened</th></tr></thead><tbody>
+<% for (const p of team) { %><tr><td><%= p.name %></td><td><%= p.fixed %></td><td><%= p.open %></td><td><%= format.hours(p.fix_hours) %></td><td><%= p.reopened %></td></tr><% } %>
+</tbody></table><% } %>
+<%- include('partials/foot') %>

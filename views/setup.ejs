@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<div class="narrow">
+<h1>Set up a school</h1>
+<p>This creates the school and its first administrator.</p>
+<% if (errors.form) { %><p class="alert" role="alert"><%= errors.form %></p><% } %>
+<form method="post" action="/setup" class="stack">
+  <%- include('partials/field', { name: 'setup_code', label: 'Setup code', hint: 'From the person who runs this ShuleFix server.', type: 'password', error: errors.setup_code, required: true }) %>
+  <%- include('partials/field', { name: 'school', label: 'School name', value: values.school, error: errors.school, required: true }) %>
+  <%- include('partials/field', { name: 'county', label: 'County (optional)', value: values.county, error: errors.county }) %>
+  <%- include('partials/field', { name: 'code', label: 'School code', hint: 'Short and easy to type, such as KISIMA. Everyone uses it to sign in.', value: values.code, error: errors.code, required: true }) %>
+  <%- include('partials/field', { name: 'full_name', label: 'Your name', value: values.full_name, error: errors.full_name, required: true }) %>
+  <%- include('partials/field', { name: 'username', label: 'Your username', value: values.username, error: errors.username, required: true }) %>
+  <%- include('partials/field', { name: 'password', label: 'Your password', hint: 'At least 8 characters.', type: 'password', error: errors.password, complete: 'new-password', required: true }) %>
+  <button class="main">Create school</button>
+</form>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,6 @@
+<div class="field<%= locals.error ? ' bad' : '' %>">
+  <label for="<%= locals.id || 'photo' %>">Photo (optional)</label>
+  <% if (locals.hint) { %><p class="hint"><%= hint %></p><% } %>
+  <input id="<%= locals.id || 'photo' %>" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+  <% if (locals.error) { %><p class="error" role="alert"><%= error %></p><% } %>
+</div>

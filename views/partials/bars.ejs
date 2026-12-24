@@ -1,0 +1,8 @@
+<% const most = Math.max(1, ...rows.map(r => r.total)); %>
+<p class="legend"><span class="key open"></span> Still open <span class="key done"></span> Resolved</p>
+<table class="bars"><thead class="unseen"><tr><th><%= what %></th><th>Chart</th><th>Open, resolved</th></tr></thead><tbody>
+<% for (const r of rows) { const o = r.open / most * 100, d = r.resolved / most * 100; %>
+<tr><th scope="row"><%= r.name %></th><td><svg width="100%" height="18" role="img" aria-label="<%= r.open %> open, <%= r.resolved %> resolved"><title><%= r.name %>: <%= r.open %> open, <%= r.resolved %> resolved</title>
+<% if (r.open) { %><rect class="open" x="0" y="1" width="<%= o %>%" height="16" rx="3"/><% } if (r.resolved) { %><rect class="done" x="<%= o %>%" y="1" width="<%= d %>%" height="16" rx="3"/><% } %></svg></td>
+<td><%= r.open %> open, <%= r.resolved %> resolved</td></tr>
+<% } %></tbody></table>

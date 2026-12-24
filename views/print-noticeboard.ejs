@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+<div class="head noprint"><a href="/admin/print">Back</a><button class="main" type="button" data-print>Print</button></div>
+<div class="paper"><h1>You reported it. Here’s what happened.</h1>
+<p><%= user.school_name %>, <%= format.day(new Date()) %></p>
+<% const fixed = items.filter(i => i.status === 'resolved'), open = items.filter(i => i.status !== 'resolved'); %>
+<h2>Fixed in the last two weeks: <%= fixed.length %></h2>
+<% if (fixed.length) { %><table class="plain"><tbody><% for (const i of fixed) { %><tr><td>#<%= i.number %></td><td><%= i.place %></td><td><%= i.title %></td><td><%= format.day(i.resolved_at) %></td></tr><% } %></tbody></table><% } %>
+<h2>Still open: <%= open.length %></h2>
+<% if (open.length) { %><table class="plain"><tbody><% for (const i of open) { %><tr><td>#<%= i.number %></td><td><%= i.place %></td><td><%= i.title %></td><td><%= i.status === 'in_progress' ? 'Being fixed' : 'Waiting' %></td></tr><% } %></tbody></table><% } %>
+<p>Not really fixed? Tell your class rep, or put a new slip in the box.</p></div>
+<%- include('partials/foot') %>

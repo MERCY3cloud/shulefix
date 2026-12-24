@@ -1,0 +1,5 @@
+<%- include('partials/head') %>
+<h1>My tasks</h1>
+<p class="tabs"><a href="/tasks"<% if (show === 'open') { %> aria-current="page"<% } %>>To do</a> <a href="/tasks?done=1"<% if (show !== 'open') { %> aria-current="page"<% } %>>Finished</a></p>
+<%- include('partials/list', { found, query, empty: show === 'open' ? 'Nothing to do right now.' : 'Nothing finished yet.' }) %>
+<%- include('partials/foot') %>

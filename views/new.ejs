@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<div class="narrow">
+<h1>Report a problem</h1>
+<p class="alert">Danger, such as bare wires, fire or a falling roof? <b>Tell a teacher now.</b> Don’t wait for this form.</p>
+<% if (!places.length) { %><p class="empty">No places have been added yet, so reports can’t be sent. <% if (user.role === 'admin') { %><a href="/admin/places">Add places</a><% } else { %>Ask your administrator to add them.<% } %></p><% } else { %>
+<form method="post" action="/reports" enctype="multipart/form-data" class="stack">
+  <div class="field<%= errors.location_id ? ' bad' : '' %>">
+    <label for="location_id">Where is it?</label>
+    <select id="location_id" name="location_id" required>
+      <option value="">Choose a place</option>
+      <% for (const [type, name] of Object.entries(labels.PLACES)) { const here = places.filter(p => p.type === type); if (here.length) { %>
+      <optgroup label="<%= name %>"><% for (const p of here) { %><option value="<%= p.id %>"<% if (String(p.id) === String(values.location_id)) { %> selected<% } %>><%= p.name %> (<%= p.code %>)</option><% } %></optgroup><% } } %>
+    </select>
+    <% if (errors.location_id) { %><p class="error" role="alert"><%= errors.location_id %></p><% } %>
+  </div>
+  <div id="known" aria-live="polite"></div>
+  <%- include('partials/field', { name: 'category_id', label: 'What type of problem?', options: categories.map(c => [c.id, c.name]), blank: 'Choose a type', value: values.category_id, error: errors.category_id, required: true }) %>
+  <%- include('partials/field', { name: 'title', label: 'What is wrong?', hint: 'For example: Tap won’t close and water is running.', value: values.title, error: errors.title, max: 120, required: true }) %>
+  <%- include('partials/field', { name: 'description', label: 'Anything else that helps? (optional)', value: values.description, error: errors.description, rows: 3, max: 2000 }) %>
+  <%- include('partials/photo', { error: errors.photo, hint: 'No camera? That’s fine. Staff can add a photo later.' }) %>
+  <button class="main">Send report</button>
+</form>
+<% } %>
+</div>
+<%- include('partials/foot') %>

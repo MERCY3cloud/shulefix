@@ -1,0 +1,20 @@
+<% if (!found.rows.length) { %><p class="empty"><%= empty %></p><% } else { %>
+<table class="list">
+  <thead><tr><th>No.</th><th>Problem</th><th>Place</th><th>Status</th><th>Priority</th><% if (locals.full) { %><th>Assigned to</th><% } %><th>Reported</th></tr></thead>
+  <tbody>
+  <% for (const r of found.rows) { %>
+  <tr>
+    <td>#<%= r.number %></td>
+    <td><a href="/reports/<%= r.number %>"><%= r.title %></a></td>
+    <td><%= r.place %></td>
+    <td><span class="status <%= r.status %>"><%= labels.STATUSES[r.status] %></span><% if (r.overdue) { %> <span class="late">Overdue</span><% } %><% if (r.outcome && r.outcome !== 'fixed') { %> <span class="hint"><%= labels.OUTCOMES[r.outcome] %></span><% } %></td>
+    <td class="<%= r.status !== 'resolved' && ['urgent', 'high'].includes(r.priority) ? 'strong' : '' %>"><%= labels.PRIORITIES[r.priority] %></td>
+    <% if (locals.full) { %><td><%= r.assignee || 'Nobody yet' %></td><% } %>
+    <td><%= format.day(r.created_at) %></td>
+  </tr>
+  <% } %>
+  </tbody>
+</table>
+<% if (found.pages > 1) { const at = n => { const p = new URLSearchParams(Object.entries(query).filter(([, v]) => typeof v === 'string')); p.set('page', n); return '?' + p; }; %>
+<nav class="pages" aria-label="Pages"><% if (found.page > 1) { %><a href="<%= at(found.page - 1) %>">Newer</a><% } %> <span>Page <%= found.page %> of <%= found.pages %></span> <% if (found.page < found.pages) { %><a href="<%= at(found.page + 1) %>">Older</a><% } %></nav>
+<% } } %>

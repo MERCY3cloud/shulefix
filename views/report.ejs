@@ -1,0 +1,74 @@
+<%- include('partials/head') %>
+<p><a href="/">Back</a></p>
+<h1><%= r.title %></h1>
+<p class="meta"><span class="status <%= r.status %>"><%= labels.STATUSES[r.status] %></span> Report #<%= r.number %><% if (r.overdue) { %> <span class="late">Overdue</span><% } %></p>
+<div class="split">
+<div>
+  <% if (r.description) { %><p class="words"><%= r.description %></p><% } %>
+  <% for (const kind of ['problem', 'repair']) { const set = r.photos.filter(p => p.kind === kind); if (set.length) { %>
+  <h2><%= kind === 'problem' ? 'Photos of the problem' : 'After the repair' %></h2>
+  <div class="photos"><% for (const p of set) { %><a href="/photos/<%= p.id %>"><img src="/photos/<%= p.id %>" width="<%= p.width %>" height="<%= p.height %>" alt="<%= kind === 'problem' ? 'The problem' : 'The finished repair' %>" loading="lazy"></a><% } %></div>
+  <% } } %>
+  <h2>What has happened</h2>
+  <ol class="events">
+    <% const said = { created: 'Reported', assigned: 'Given to', priority: 'Priority set to', status: 'Status:', comment: 'Comment', reopened: 'Reopened', photo: 'Photo added' };
+    for (const e of r.events) { const who = r.can.seeNames || e.actor_role !== 'student' || e.actor_id === user.id ? e.actor : 'A student'; %>
+    <li><p><b><%= said[e.type] %><% if (['assigned', 'priority', 'status'].includes(e.type)) { %> <%= e.detail %><% } %></b> <span class="hint"><%= who %>, <%= format.time(e.created_at) %><% if (e.detail && ['created', 'comment'].includes(e.type)) { %>. <%= e.detail %><% } %></span></p>
+      <% if (e.note) { %><p class="words"><%= e.note %></p><% } %></li>
+    <% } %>
+  </ol>
+  <% if (r.can.comment) { %>
+  <details<% if (errors['comment.note'] || errors['comment.photo']) { %> open<% } %>><summary>Add a comment or photo</summary>
+    <form method="post" action="/reports/<%= r.number %>/comment" enctype="multipart/form-data" class="stack">
+      <%- include('partials/field', { name: 'note', label: 'Comment', rows: 2, max: 1000, value: errors['comment.note'] ? values.note : '', error: errors['comment.note'], required: true }) %>
+      <%- include('partials/photo', { error: errors['comment.photo'] }) %>
+      <button>Add</button>
+    </form></details>
+  <% } %>
+</div>
+<aside>
+  <dl>
+    <dt>Place</dt><dd><%= r.place %> (<%= r.place_code %>)</dd>
+    <dt>Type</dt><dd><%= r.category %></dd>
+    <dt>Priority</dt><dd><%= labels.PRIORITIES[r.priority] %></dd>
+    <dt>Assigned to</dt><dd><%= r.assignee || 'Nobody yet' %></dd>
+    <% if (r.due_on) { %><dt>Due</dt><dd><%= format.day(r.due_on) %></dd><% } %>
+    <dt>Reported</dt><dd><%= format.day(r.created_at) %><% if (r.can.seeNames) { %> by <%= r.source === 'slip' ? `${r.reported_for || 'an unnamed slip'}, entered by ${r.reporter}` : r.reporter + (r.reporter_class ? `, ${r.reporter_class}` : '') %><% } %></dd>
+    <% if (r.status === 'resolved') { %><dt>Resolved</dt><dd><%= format.day(r.resolved_at) %>, <%= labels.OUTCOMES[r.outcome].toLowerCase() %><% if (r.duplicate_number) { %> as <a href="/reports/<%= r.duplicate_number %>">#<%= r.duplicate_number %></a><% } %></dd><% } %>
+  </dl>
+  <% if (r.can.start) { %><form method="post" action="/reports/<%= r.number %>/start"><button class="main">Start work</button></form><% } %>
+  <% if (r.can.manage) { %>
+  <h2><%= r.assignee_id ? 'Change who and when' : 'Assign' %></h2>
+  <form method="post" action="/reports/<%= r.number %>/assign" class="stack">
+    <%- include('partials/field', { name: 'assignee_id', label: 'Who will fix it?', options: workers.map(w => [w.id, w.full_name + (w.role === 'admin' ? ' (administrator)' : '')]), blank: 'Choose a person', value: values.assignee_id ?? r.assignee_id, error: errors['assign.assignee_id'], required: true }) %>
+    <%- include('partials/field', { name: 'priority', label: 'Priority', options: Object.entries(labels.PRIORITIES), value: values.priority ?? r.priority, error: errors['assign.priority'] }) %>
+    <%- include('partials/field', { name: 'due_on', label: 'Finish by (optional)', type: 'date', value: values.due_on ?? r.due_on, error: errors['assign.due_on'] }) %>
+    <button class="<%= r.assignee_id ? '' : 'main' %>">Save</button>
+  </form>
+  <% } %>
+  <% if (r.can.resolve && (r.assignee_id || r.can.manage)) { %>
+  <details<% if (r.status === 'in_progress' || errors['resolve.note'] || errors['resolve.photo']) { %> open<% } %>><summary>Mark as fixed</summary>
+    <form method="post" action="/reports/<%= r.number %>/resolve" enctype="multipart/form-data" class="stack">
+      <%- include('partials/field', { name: 'note', label: 'What was done?', rows: 2, max: 1000, value: errors['resolve.note'] ? values.note : '', error: errors['resolve.note'], required: true }) %>
+      <%- include('partials/photo', { id: 'repair', error: errors['resolve.photo'] }) %>
+      <button class="main">Mark as fixed</button>
+    </form></details>
+  <% } %>
+  <% if (r.can.manage) { %>
+  <details<% if (errors['close.outcome'] || errors['close.duplicate_number']) { %> open<% } %>><summary>Close without a repair</summary>
+    <form method="post" action="/reports/<%= r.number %>/close" class="stack">
+      <%- include('partials/field', { name: 'outcome', label: 'Why?', options: [['duplicate', 'Already reported'], ['not_an_issue', 'Not an issue']], blank: 'Choose a reason', value: values.outcome, error: errors['close.outcome'], required: true }) %>
+      <%- include('partials/field', { name: 'duplicate_number', label: 'If already reported, the original number', value: values.duplicate_number, error: errors['close.duplicate_number'], max: 10 }) %>
+      <button>Close report</button>
+    </form></details>
+  <% } %>
+  <% if (r.can.reopen) { %>
+  <details<% if (errors['reopen.note']) { %> open<% } %>><summary>Not really fixed?</summary>
+    <form method="post" action="/reports/<%= r.number %>/reopen" class="stack">
+      <%- include('partials/field', { name: 'note', label: 'What is still wrong?', rows: 2, max: 1000, value: values.note, error: errors['reopen.note'], required: true }) %>
+      <button>Reopen report</button>
+    </form></details>
+  <% } %>
+</aside>
+</div>
+<%- include('partials/foot') %>

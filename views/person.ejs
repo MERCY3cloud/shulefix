@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<div class="narrow">
+<p><a href="/admin/people">Back to people</a></p>
+<h1><%= p.full_name %></h1>
+<p>Username: <b><%= p.username %></b><%= p.active ? '' : '. This account is switched off.' %></p>
+<% if (errors.form) { %><p class="alert" role="alert"><%= errors.form %></p><% } const slips = values.full_name ? Boolean(values.slips) : p.can_enter_slips; %>
+<form method="post" action="/admin/people/<%= p.id %>" class="stack">
+  <%- include('partials/field', { name: 'full_name', label: 'Full name', value: values.full_name ?? p.full_name, error: errors.full_name, required: true, max: 100 }) %>
+  <%- include('partials/field', { name: 'class_name', label: 'Class (optional)', value: values.class_name ?? p.class_name, error: errors.class_name, max: 40 }) %>
+  <%- include('partials/field', { name: 'role', label: 'Role', options: Object.entries(labels.ROLES), value: values.role ?? p.role, error: errors.role }) %>
+  <label class="check"><input type="checkbox" name="slips" value="1"<% if (slips) { %> checked<% } %>> This student may enter paper slips (class rep or prefect)</label>
+  <button class="main">Save</button>
+</form>
+<% if (p.id !== user.id) { %>
+<h2>Sign-in</h2>
+<div class="row">
+  <form method="post" action="/admin/people/<%= p.id %>/reset" data-confirm="Give this person a new temporary password? The old one will stop working."><button>Reset password</button></form>
+  <% if (p.active) { %><form method="post" action="/admin/people/<%= p.id %>/off" data-confirm="Switch off this account? Their reports are kept."><button>Switch off account</button></form><% } else { %><form method="post" action="/admin/people/<%= p.id %>/on"><button>Switch on account</button></form><% } %>
+</div><% } %>
+</div>
+<%- include('partials/foot') %>
