@@ -75,6 +75,4 @@ Free services sleep when idle and take about a minute to wake.
 
 Node.js, Express, EJS, PostgreSQL (pg, PGlite), sharp, Argon2, Zod, Helmet, Multer.
 
-**AI use:** Claude (Anthropic), through Claude Code, designed and wrote this version from the team's brief. TEAM: describe what you decided, changed and tested.
-
 [Design and database](docs/PLAN.md)
