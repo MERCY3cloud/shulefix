@@ -29,9 +29,8 @@ A printed noticeboard sheet tells students what was fixed, so they can see that 
 You need Node.js 22 or later. No database setup is needed: without `DATABASE_URL`, ShuleFix uses a built-in PostgreSQL and saves to `data/`.
 
 1. `npm install`
-2. Copy `.env.example` to `.env`. Fill in `SETUP_CODE`, and `DEMO_PASSWORD` if you want the demo school.
-3. Optional: `npm run seed:demo` (stop the server first). It adds an invented school, code `DEMO`, clearly labelled on every page.
-4. `npm start`, then open http://localhost:3000
+2. Copy `.env.example` to `.env`. Fill in `SETUP_CODE`, and `DEMO_PASSWORD` if you want the demo school: an invented school, code `DEMO`, clearly labelled on every page.
+3. `npm start`, then open http://localhost:3000
 
 To create a real school, open `/setup`. Then add places, add people, and print the slips and labels.
 
@@ -48,6 +47,7 @@ Demo usernames: `ruth` (administrator), `halima` (teacher), `hassan` and `mercy`
 3. On Render, choose **New > Blueprint** and pick the repository. `render.yaml` holds the settings.
 4. Enter `DATABASE_URL` and a private `SETUP_CODE` (12 or more random characters).
 5. Open `/setup` on the new address and create the school.
+6. Optional: add `DEMO_PASSWORD` to show the demo school. Its accounts go back to this password each time the app starts. Anyone you give it to can change the demo reports, but can't see other schools.
 
 Free services sleep when idle and take about a minute to wake.
 

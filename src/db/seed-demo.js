@@ -1,7 +1,6 @@
 /* Creates one demo school with invented people and reports, so the site can be shown before a real school uses it.
  * Every page of this school carries a banner saying so. Its records never mix with a real school's figures. */
 const db = require('.'), accounts = require('../services/accounts');
-const password = process.env.DEMO_PASSWORD || '';
 const PEOPLE = [['Halima Noor', 'halima', 'teacher', ''], ['Hassan Abdi', 'hassan', 'maintenance', ''], ['Mercy Wanza', 'mercy', 'maintenance', ''], ['Brian Kiptoo', 'brian', 'student', 'Form 4 East'], ['Sharon Atieno', 'sharon', 'student', 'Grade 10 West'], ['Ian Muthomi', 'ian', 'student', 'Grade 11 North']];
 const PLACES = [['LAB-1', 'Chemistry lab', 'laboratory'], ['LAB-2', 'Biology lab', 'laboratory'], ['F4-E', 'Form 4 East classroom', 'classroom'], ['G10-W', 'Grade 10 West classroom', 'classroom'], ['LIB', 'Library', 'library'], ['WASH-A', 'Washroom block A', 'washroom'], ['WASH-B', 'Washroom block B', 'washroom'], ['DORM-1', 'Mara dormitory', 'dormitory'], ['DH', 'Dining hall', 'dining']];
 // title, place, type, days ago, priority, days to fix (null = still open), who fixes it, slip?
@@ -13,13 +12,20 @@ const REPORTS = [
   ['Tap drips all night', 'WASH-A', 'Plumbing', 16, 'high', 3, 'hassan', 1], ['Broken bed frame', 'DORM-1', 'Furniture', 13, 'medium', null, 'mercy', 1], ['Rain comes in by the door', 'DH', 'Roof and walls', 11, 'high', null, 'hassan'], ['Sink is cracked', 'LAB-2', 'Plumbing', 8, 'medium', 4, 'hassan'],
   ['Three desks need repair', 'F4-E', 'Furniture', 6, 'medium', null, null, 1], ['Toilet is blocked again', 'WASH-B', 'Toilets and drains', 4, 'urgent', null, 'hassan', 1], ['Fan has stopped working', 'LAB-1', 'Electrical', 2, 'medium', null, null], ['Window glass is cracked', 'F4-E', 'Doors and windows', 1, 'medium', null, null, 1]
 ];
-(async () => {
-  if (password.length < 8) throw new Error('Set DEMO_PASSWORD (8 characters or more) in .env first.');
-  await db.connect();
-  if (await db.one(`SELECT 1 AS x FROM schools WHERE code = 'DEMO'`)) { console.log('The demo school already exists. Nothing changed.'); return db.close(); }
-  const { school } = await accounts.createSchool({ school: 'Upendo Senior School', county: '', code: 'DEMO', full_name: 'Ruth Kemunto', username: 'ruth', password }, { demo: true });
+/** Add the demo school, or finish it if an earlier try was cut short. If it is already there, keep its reports and
+ * give the demo accounts their first role and password again, so one visitor can't lock the next one out. */
+async function demoSchool(password) {
+  if (password.length < 8) throw new Error('DEMO_PASSWORD needs 8 characters or more.');
+  let school = await db.one(`SELECT id, is_demo FROM schools WHERE code = 'DEMO'`);
+  if (school && !school.is_demo) throw new Error('A real school already uses the code DEMO.');
+  if (!school) ({ school } = await accounts.createSchool({ school: 'Upendo Senior School', county: '', code: 'DEMO', full_name: 'Ruth Kemunto', username: 'ruth', password }, { demo: true }));
   const hash = await accounts.hashPassword(password);
-  await db.tx(async q => {
+  return db.tx(async q => {
+    await q('SELECT 1 FROM schools WHERE id = $1 FOR UPDATE', [school.id]); // two copies of the app may start together
+    if ((await q('SELECT 1 FROM locations WHERE school_id = $1 LIMIT 1', [school.id])).length) {
+      for (const [username, role] of [['ruth', 'admin'], ...PEOPLE.map(p => [p[1], p[2]])]) await q('UPDATE users SET password_hash = $3, role = $4, can_enter_slips = $5, active = true, must_change_password = false WHERE school_id = $1 AND username = $2', [school.id, username, hash, role, username === 'sharon']);
+      return 'ready';
+    }
     const insert = async (sql, v) => (await q(sql + ' RETURNING id', v))[0].id, u = {}, l = {}, s = school.id;
     for (const [name, username, role, cls] of PEOPLE) u[username] = await insert('INSERT INTO users (school_id, full_name, username, password_hash, role, class_name, can_enter_slips, must_change_password) VALUES ($1, $2, $3, $4, $5, $6, $7, false)', [s, name, username, hash, role, cls, username === 'sharon']);
     for (const [code, name, type] of PLACES) l[code] = await insert('INSERT INTO locations (school_id, code, name, type) VALUES ($1, $2, $3, $4)', [s, code, name, type]);
@@ -38,7 +44,13 @@ const REPORTS = [
       if (days) await log(u[who], 'status', 'Resolved: fixed', 'Repaired and checked.', end);
     }
     await q('UPDATE schools SET next_report = $2 WHERE id = $1', [s, n + 1]);
+    return 'created';
   });
-  console.log('Demo school created. School code DEMO, administrator "ruth". The password is DEMO_PASSWORD in your .env file.');
+}
+module.exports = { demoSchool };
+
+if (require.main === module) (async () => {
+  await db.connect();
+  console.log(`Demo school ${await demoSchool(process.env.DEMO_PASSWORD || '')}. School code DEMO, administrator "ruth". The password is DEMO_PASSWORD.`);
   await db.close();
 })().catch(e => { console.error(e.message); process.exit(1); });
