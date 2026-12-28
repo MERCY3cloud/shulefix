@@ -14,5 +14,10 @@
   <button class="main">Sign in</button>
 </form>
 <p class="hint">Forgot your password? Ask your school’s ShuleFix administrator to reset it.</p>
+<% if (demo) { %>
+<section aria-labelledby="demo"><h2 id="demo">Try the demo</h2>
+<p>See an invented school. No password needed.</p>
+<div class="row"><% for (const [role, name] of Object.entries({ student: 'Student', teacher: 'Teacher', maintenance: 'Maintenance', admin: 'Administrator' })) { %><form method="post" action="/demo/<%= role %>"><button><%= name %></button></form><% } %></div></section>
+<% } %>
 </div>
 <%- include('partials/foot') %>

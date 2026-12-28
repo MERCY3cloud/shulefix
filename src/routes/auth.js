@@ -7,13 +7,16 @@ const HOME = { student: '/reports', teacher: '/reports', maintenance: '/tasks', 
 
 router.get('/', (req, res) => res.redirect(req.user ? HOME[req.user.role] : '/sign-in'));
 
+// A computer that belongs to a real school never offers the demo.
+const showDemo = req => config.demo && ['', 'DEMO'].includes(req.schoolCode);
+
 router.get('/sign-in', (req, res) => {
   if (req.user) return res.redirect('/');
-  res.render('sign-in', { title: 'Sign in', values: { code: req.query.change ? '' : req.schoolCode }, errors: {}, known: req.query.change ? '' : req.schoolCode, idle: Boolean(req.query.idle) });
+  res.render('sign-in', { title: 'Sign in', values: { code: req.query.change ? '' : req.schoolCode }, errors: {}, known: req.query.change ? '' : req.schoolCode, idle: Boolean(req.query.idle), demo: showDemo(req) });
 });
 router.post('/sign-in', async (req, res) => {
   const { data, errors } = check('signIn', req.body);
-  const again = (status, errs) => res.status(status).render('sign-in', { title: 'Sign in', values: req.body || {}, errors: errs, known: '', idle: false });
+  const again = (status, errs) => res.status(status).render('sign-in', { title: 'Sign in', values: req.body || {}, errors: errs, known: '', idle: false, demo: showDemo(req) });
   if (errors) return again(400, errors);
   try {
     if (req.user) await session.end(req, res);
@@ -23,6 +26,12 @@ router.post('/sign-in', async (req, res) => {
     if (!(e instanceof Problem)) throw e;
     again(e.status, { form: e.message });
   }
+});
+router.post('/demo/:role', async (req, res) => {
+  const started = await accounts.demoSignIn(req.params.role);
+  if (req.user) await session.end(req, res);
+  session.begin(res, started, 'DEMO');
+  res.redirect('/');
 });
 router.post('/sign-out', async (req, res) => {
   await session.end(req, res);

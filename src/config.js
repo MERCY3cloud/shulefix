@@ -9,6 +9,7 @@ const config = {
   databaseSsl: process.env.DATABASE_SSL !== 'off',
   dataDir: process.env.DATA_DIR || path.join(__dirname, '..', 'data'),
   setupCode: process.env.SETUP_CODE || '',
+  demo: Boolean(process.env.DEMO_PASSWORD),
   timezone: process.env.SCHOOL_TIMEZONE || 'Africa/Nairobi',
   // Secure cookies need HTTPS. Turn off only for a school server on a local network without HTTPS.
   secureCookies: process.env.SECURE_COOKIES ? process.env.SECURE_COOKIES === 'on' : production

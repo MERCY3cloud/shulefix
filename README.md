@@ -47,7 +47,7 @@ Demo usernames: `ruth` (administrator), `halima` (teacher), `hassan` and `mercy`
 3. On Render, choose **New > Blueprint** and pick the repository. `render.yaml` holds the settings.
 4. Enter `DATABASE_URL` and a private `SETUP_CODE` (12 or more random characters).
 5. Open `/setup` on the new address and create the school.
-6. Optional: add `DEMO_PASSWORD` to show the demo school. Its accounts go back to this password each time the app starts. Anyone you give it to can change the demo reports, but can't see other schools.
+6. Optional: add `DEMO_PASSWORD` to show the demo school. The sign-in page then has **Try the demo** buttons that open it without a password, so anyone can change the demo reports. They can't see other schools. Computers that belong to a real school don't show the buttons.
 
 Free services sleep when idle and take about a minute to wake.
 

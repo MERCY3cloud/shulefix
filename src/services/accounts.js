@@ -1,7 +1,7 @@
 /* Schools, people, passwords and sessions. */
 const crypto = require('node:crypto'), argon2 = require('argon2');
 const { query, one, tx } = require('../db');
-const { Problem } = require('../errors');
+const { Problem, notFound } = require('../errors'), config = require('../config');
 
 const CATEGORIES = ['Plumbing', 'Electrical', 'Furniture', 'Doors and windows', 'Roof and walls', 'Toilets and drains', 'Other'];
 const hashPassword = p => argon2.hash(p, { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
@@ -54,6 +54,16 @@ async function signIn({ code, username, password, own_device }, address) {
 }
 
 const life = own => own ? '14 days' : '30 minutes';
+/** Open a demo account without a password. Only ever the invented school, and only the four accounts named here.
+ * A visitor may have switched the account off or changed its role, so put that right first. */
+const DEMO = { student: 'brian', teacher: 'halima', maintenance: 'hassan', admin: 'ruth' };
+async function demoSignIn(role) {
+  if (!config.demo || !Object.hasOwn(DEMO, role)) throw notFound();
+  const user = await one(`UPDATE users u SET active = true, role = $2, must_change_password = false FROM schools s
+    WHERE s.id = u.school_id AND s.code = 'DEMO' AND s.is_demo AND u.username = $1 RETURNING u.id`, [DEMO[role], role]);
+  if (!user) throw new Problem('The demo school is still being prepared. Try again in a minute.', 503);
+  return startSession(user.id, false);
+}
 async function startSession(userId, own) {
   const token = crypto.randomBytes(32).toString('base64url');
   await query('DELETE FROM sessions WHERE expires_at < now()');
@@ -81,4 +91,4 @@ async function changePassword(user, { current, password }, token) {
   await query('DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2', [user.id, fingerprint(token)]);
 }
 
-module.exports = { createSchool, signIn, startSession, findSession, endSession, setFlash, changePassword, hashPassword, temporaryPassword };
+module.exports = { createSchool, signIn, demoSignIn, startSession, findSession, endSession, setFlash, changePassword, hashPassword, temporaryPassword };
